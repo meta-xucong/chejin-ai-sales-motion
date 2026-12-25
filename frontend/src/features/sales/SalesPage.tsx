@@ -1,3 +1,5 @@
+import { MetricCard } from "../../shared/ui/MetricCard";
+import { PageHeader } from "../../shared/ui/PageHeader";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { formatBusinessError } from "../../shared/api/client";
@@ -251,37 +253,15 @@ export function SalesPage({ openIntent }: { openIntent?: SalesOpenIntent | null 
 
   return (
     <div className="sales-page screen-sales">
-      <header className="page-header">
-        <div>
-          <p className="eyebrow">销售运营</p>
-          <h1>销售管理</h1>
-        </div>
-        <button type="button" className="primary-button" onClick={() => setCreateOpen(true)}>
-          新增销售
-        </button>
-      </header>
+      <PageHeader icon="sales" eyebrow="销售运营" title="销售管理">
+        <button type="button" className="primary-button" onClick={() => setCreateOpen(true)}>新增销售</button>
+      </PageHeader>
 
       <section className="metric-grid management-metrics" aria-label="销售管理指标">
-        <article>
-          <span>销售总数</span>
-          <strong>{items.length}</strong>
-          <p>启用 {metrics.enabledCount} 人</p>
-        </article>
-        <article>
-          <span>已绑定 Worker</span>
-          <strong>{metrics.boundCount}</strong>
-          <p>未绑定 {Math.max(0, items.length - metrics.boundCount)} 人</p>
-        </article>
-        <article>
-          <span>今日分配</span>
-          <strong>{metrics.today}</strong>
-          <p>轮询自动分配</p>
-        </article>
-        <article>
-          <span>阻塞任务</span>
-          <strong className="warning-text">{metrics.blocked}</strong>
-          <p>需运营处理</p>
-        </article>
+        <MetricCard icon="sales" label="销售总数" variant={0} value={items.length} hint={<>启用 {metrics.enabledCount} 人</>} />
+        <MetricCard icon="workers" label="已绑定 Worker" variant={1} value={metrics.boundCount} hint={<>未绑定 {Math.max(0, items.length - metrics.boundCount)} 人</>} />
+        <MetricCard icon="sent" label="今日分配" variant={2} value={metrics.today} hint="轮询自动分配" />
+        <MetricCard icon="clock" label="阻塞任务" variant={3} value={metrics.blocked} warning hint="需运营处理" />
       </section>
 
       {message ? <div className="inline-alert success">{message}</div> : null}

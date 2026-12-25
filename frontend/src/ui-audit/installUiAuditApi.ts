@@ -1,3 +1,8 @@
+import { runtimeConfig } from "../shared/api/client";
+
+const pictures = import.meta.glob("../../../website/assets/vehicles/*.jpg", {
+  eager: true, import: "default", query: "?url",
+}) as Record<string, string>;
 const auditNow = "2026-06-05T10:22:00+08:00";
 
 const sales = [
@@ -29,7 +34,7 @@ const vehicles = [
   ["VEH-202608-0124", "2020 款 1.4L 城市版", "菲亚特", "500", "2020-03", 56000, 8.9, "unlisted", "vehicle-03.jpg", "2026-08-04T18:26:00+08:00"],
   ["VEH-202608-0123", "2019 款 4.0T 性能版", "梅赛德斯-AMG", "GT", "2019-11", 32000, 98.8, "unlisted", "vehicle-04.jpg", "2026-08-04T16:12:00+08:00"],
 ].map(([vehicle_code, display_name, brand, series, first_registration, mileage_km, public_price, listing_status, filename, updated_at], index) => {
-  const image = { id: `vehicle-image-${index + 1}`, url: `http://127.0.0.1:8790/website/assets/vehicles/${filename}`, original_filename: String(filename), content_type: "image/jpeg", size_bytes: 102400, sha256: `audit-${index + 1}`, sort_order: 0, is_main: true, created_at: String(updated_at) };
+  const image = { id: `vehicle-image-${index + 1}`, url: `/api/vehicles/images/vehicle-image-${index + 1}`, original_filename: String(filename), content_type: "image/jpeg", size_bytes: 102400, sha256: `audit-${index + 1}`, sort_order: 0, is_main: true, created_at: String(updated_at) };
   return { vehicle_code, display_name, brand, series, model: null, public_price, first_registration, mileage_km, exterior_color: null, interior_color: null, location: null, customer_description: null, vin: null, plate_number: null, purchase_price: null, internal_notes: null, listing_status, images: [image], main_image: image, created_at: String(updated_at), updated_at };
 });
 
@@ -75,8 +80,15 @@ function json(data: unknown, status = 200) {
 function auditResponse(url: URL, init?: RequestInit) {
   const path = url.pathname.replace(/^\/api/, "");
   const method = String(init?.method || "GET").toUpperCase();
+  if (path === "/auth/session" && /^\/preview\/login\/?$/.test(location.pathname)) return json({}, 401);
+  if (path === "/auth/login" && method === "POST") {
+    const form = JSON.parse(String(init?.body));
+    return form.username === "demo" && form.password === "demo"
+      ? json({ operator_id: "operator-audit", operator_name: "运营小陈" }) : json({}, 401);
+  }
   if (path === "/auth/session") return json({ operator_id: "operator-audit", operator_name: "运营小陈" });
   if (path === "/auth/logout" && method === "POST") return json({ logged_out: true });
+  if (method !== "GET") return Response.json({ code: "PREVIEW", message: "预览为只读模式，未写入数据" }, { status: 405 });
   if (path === "/leads/stats") return json({ today_new_count: 28, today_assigned_count: 24, today_unassigned_count: 4, assignment_success_rate: 85.7, assigned_count: 24, unassigned_count: 4, duplicate_event_count: 7 });
   if (path === "/leads") return json({ items: leads, page: 1, page_size: 20, total: 128 });
   if (/^\/leads\/[^/]+$/.test(path)) return json(leadDetail(decodeURIComponent(path.split("/")[2])));
@@ -101,13 +113,15 @@ function auditResponse(url: URL, init?: RequestInit) {
 }
 
 export function installUiAuditApi() {
+  runtimeConfig.baseUrl = location.origin + "/api";
   const originalFetch = window.fetch.bind(window);
   window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
     const requestUrl = new URL(input instanceof Request ? input.url : String(input), window.location.href);
     const imageMatch = requestUrl.pathname.match(/^\/api\/vehicles\/images\/vehicle-image-(\d+)$/);
     if (imageMatch) {
       const imageNumber = Math.min(4, Math.max(1, Number(imageMatch[1])));
-      return originalFetch(`/@fs/Users/testuser/Documents/车金/website/assets/vehicles/vehicle-0${imageNumber}.jpg`);
+      const path = pictures[`../../../website/assets/vehicles/vehicle-0${imageNumber}.jpg`];
+      return path ? originalFetch(path, { signal: init?.signal }) : Promise.resolve(json({}, 404));
     }
     if (requestUrl.pathname.startsWith("/api/")) return Promise.resolve(auditResponse(requestUrl, init));
     return originalFetch(input, init);

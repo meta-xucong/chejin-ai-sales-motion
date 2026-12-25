@@ -1,3 +1,5 @@
+import { MetricCard } from "../../shared/ui/MetricCard";
+import { PageHeader } from "../../shared/ui/PageHeader";
 import { useEffect, useState } from "react";
 
 import { ApiError, formatBusinessError } from "../../shared/api/client";
@@ -231,37 +233,15 @@ export function LeadsPage() {
 
   return (
     <div className="leads-page">
-      <header className="page-header">
-        <div>
-          <p className="eyebrow">线索运营</p>
-          <h1>线索管理</h1>
-        </div>
-        <button type="button" className="primary-button" onClick={() => setCreateOpen(true)}>
-          新增客户
-        </button>
-      </header>
+      <PageHeader icon="leads" eyebrow="线索运营" title="线索管理">
+        <button type="button" className="primary-button" onClick={() => setCreateOpen(true)}>新增客户</button>
+      </PageHeader>
 
       <section className="metric-grid" aria-label="线索指标">
-        <article>
-          <span>今日新增</span>
-          <strong>{statValue(leads.stats?.today_new_count)}</strong>
-          <p>今日创建 {statValue(leads.stats?.today_new_count)} 条</p>
-        </article>
-        <article>
-          <span>已分配</span>
-          <strong>{statValue(leads.stats?.assigned_count)}</strong>
-          <p>轮询成功率 {successRate}</p>
-        </article>
-        <article>
-          <span>未分配</span>
-          <strong className="warning-text">{statValue(leads.stats?.unassigned_count)}</strong>
-          <p>无可用销售 {statValue(leads.stats?.unassigned_count)} 条</p>
-        </article>
-        <article>
-          <span>重复录入</span>
-          <strong>{statValue(leads.stats?.duplicate_event_count)}</strong>
-          <p>备注已追加到原线索</p>
-        </article>
+        <MetricCard icon="leads" label="今日新增" variant={0} value={statValue(leads.stats?.today_new_count)} hint={<>今日创建 {statValue(leads.stats?.today_new_count)} 条</>} />
+        <MetricCard icon="sent" label="已分配" variant={1} value={statValue(leads.stats?.assigned_count)} hint={<>轮询成功率 {successRate}</>} />
+        <MetricCard icon="clock" label="未分配" variant={2} value={statValue(leads.stats?.unassigned_count)} warning hint={<>无可用销售 {statValue(leads.stats?.unassigned_count)} 条</>} />
+        <MetricCard icon="logs" label="重复录入" variant={3} value={statValue(leads.stats?.duplicate_event_count)} hint="备注已追加到原线索" />
       </section>
 
       {actionMessage ? <div className="inline-alert success">{actionMessage}</div> : null}

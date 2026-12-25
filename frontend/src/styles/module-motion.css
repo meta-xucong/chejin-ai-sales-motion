@@ -1,0 +1,211 @@
+/* Motion is local to the elements that mount. The workspace, scroll container,
+   sticky headings and modal ancestors never acquire a persistent transform. */
+.page-header { position: relative; }
+.page-header > :first-child { flex: none; }
+.module-trail {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  align-self: stretch;
+  pointer-events: none;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 16% 84%, transparent);
+  background: radial-gradient(ellipse at 64% 55%, #a2ec4420, transparent 52%);
+  animation: trail-in .72s cubic-bezier(.24,.72,.27,1);
+}
+.module-trail svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.trail-light {
+  stroke-width: 1.55;
+  stroke-dasharray: 4 5 70 921;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 3px #c5ff5b);
+  animation: ride 4.8s linear infinite;
+}
+.trail-light.echo { stroke-width: 1.1; stroke-dasharray: 2 4 22 972; animation-duration: 2.4s; animation-delay: -.95s; }
+.page-header::before {
+  content: "";
+  position: absolute;
+  top: -25px;
+  inset-inline: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #83ffcb80 42%, #ccff59 74%, #fff 83%, transparent) no-repeat;
+  background-size: 36% 100%;
+  filter: drop-shadow(0 0 5px #beff4280);
+  opacity: 0;
+  pointer-events: none;
+  animation: ignition .96s cubic-bezier(.25,.63,.34,.93);
+}
+.page-header .eyebrow, .page-header .page-actions { animation: slide-in .48s var(--ease) backwards; }
+.page-header h1 .glyph { animation: icon-lock .64s var(--ease); }
+.page-header .page-actions { animation-delay: .08s; }
+@keyframes ignition {
+  from { background-position: -58% 0; opacity: .2; }
+  20%, 61% { opacity: 1; }
+  to { background-position: 158% 0; opacity: 0; }
+}
+@keyframes trail-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes ride { to { stroke-dashoffset: -1000; } }
+@keyframes icon-lock { from { transform: rotate(-26deg) scale(.48); } 55% { transform: rotate(4deg) scale(1.1); } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(-14px); } }
+@keyframes surface-in { from { opacity: .08; transform: translateY(22px); } }
+
+.workspace :is(.list-region,.management-list-panel,.log-panel) {
+  position: relative;
+  background:
+    radial-gradient(ellipse 460px 190px at 0 0, #a7ff5d09, transparent),
+    linear-gradient(117deg,#17191c,var(--surface) 40%);
+  border-color: #303338;
+  box-shadow: inset 0 1px 0 #ffffff05, 0 13px 30px #0001;
+  animation: surface-in .52s .09s var(--ease) backwards;
+}
+:is(.list-region,.management-list-panel,.log-panel)::before {
+  content: "";
+  position: absolute;
+  inset: -1px 18px auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #dfff8999 7%, #86d8b444 22%, transparent 44%);
+  transform-origin: left;
+  animation: extend-rule .78s .14s var(--ease) backwards;
+  pointer-events: none;
+}
+@keyframes extend-rule { from { transform: scaleX(.05); opacity: 0; } }
+.panel-header h2::before, .modal h2::before {
+  content: "";
+  display: inline-block;
+  vertical-align: -.035em;
+  width: .74em;
+  height: .83em;
+  margin: 0 .65em 0 .13em;
+  transform: skew(-20deg);
+  background: linear-gradient(90deg, var(--signal, var(--primary)) 0 32%, transparent 32% 51%, var(--signal, var(--primary)) 51% 66%,transparent 66% 84%,var(--signal, var(--primary)) 84%);
+  filter: drop-shadow(0 0 6px #baf94333);
+}
+.workspace :is(.filter-card,.log-filter-card,.task-filter-card,.management-filter-card,.vehicle-filter-card) > label {
+  animation: lift .44s calc(.11s + var(--step, 0) * 35ms) var(--ease) backwards;
+}
+.workspace :is(.table-card,.vehicle-table-card,.management-table-card) {
+  position: relative;
+  background-color: #121417;
+  border-color: #303337;
+  transition: border-color .22s, box-shadow .22s;
+}
+.workspace :is(.table-card,.vehicle-table-card,.management-table-card):is(:hover,:focus-within) {
+  border-color: #515f45;
+  box-shadow: 0 0 24px #b5f54406;
+}
+.workspace :is(.table-card,.vehicle-table-card,.management-table-card) th {
+  color: #c6cbd2;
+  background: linear-gradient(#24282c,#1d2024);
+  box-shadow: inset 0 1px #ffffff04, inset 0 -1px #35393e;
+  animation: header-flare .72s calc(.12s + var(--step, 0) * 42ms) both;
+}
+@keyframes header-flare {
+  0%, 100% { box-shadow: inset 0 1px #ffffff04, inset 0 -1px #35393e; }
+  26% { color: #edffce; box-shadow: inset 0 1px #ffffff04, inset 0 -10px 18px -12px #bcff5266, inset 0 -1px #b6f84f; }
+}
+.workspace :is(th,tr,label,.drawer-section,.form-section):nth-child(2) { --step: 1; }
+.workspace :is(th,tr,label,.drawer-section,.form-section):nth-child(3) { --step: 2; }
+.workspace :is(th,tr,label,.drawer-section,.form-section):nth-child(4) { --step: 3; }
+.workspace :is(th,tr,label,.drawer-section,.form-section):nth-child(5) { --step: 4; }
+.workspace :is(th,tr,label,.drawer-section,.form-section):nth-child(6) { --step: 5; }
+.workspace :is(th,tr,label,.drawer-section,.form-section):nth-child(7) { --step: 6; }
+.workspace :is(th,tr):nth-child(8) { --step: 7; }
+.workspace :is(th,tr):nth-child(9) { --step: 8; }
+.workspace :is(th,tr):nth-child(10) { --step: 9; }
+
+@property --row-sweep {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: -70%;
+}
+/* Keep a single light source in row coordinates, even when the table scrolls. */
+.workspace :is(.table-card,.vehicle-table-card,.management-table-card) tbody {
+  & tr:not(:has(td[colspan])) {
+    cursor: pointer;
+    transition: background-color .24s, box-shadow .24s;
+  }
+  & tr:nth-child(-n+10):not(:has(td[colspan])) {
+    animation: row-in .46s calc(.14s + var(--step, 0) * 46ms) var(--ease) backwards;
+  }
+  & tr:nth-child(even) { background-color: #ffffff02; }
+  & tr > td { transition: color .18s; background-color: transparent; }
+  & tr:is(.selected,.active-row,:has(input:checked)) {
+    background: linear-gradient(90deg,#baf9511d, #79e6b109 82%);
+    box-shadow: inset 3px 0 var(--primary);
+  }
+  & tr:not(:has(td[colspan])):is(:hover,:focus-visible,:focus-within) {
+    background:
+      linear-gradient(108deg, transparent 12%, #dafe9821 44%, #eeffdb31 52%, transparent 78%) var(--row-sweep,-70%) 0 / 34% 100% no-repeat,
+      radial-gradient(ellipse 185px 60px at var(--row-x, 10%) 95%, #c1ff5125, transparent),
+      linear-gradient(97deg, #c0fa521e, #8deda30a 50%, #69d5c714);
+    background-color: #191e1d;
+    box-shadow: inset 3px 0 #c8ff61, inset 0 -1px #b1ff552e, inset 0 1px #b1ff552e;
+    transition: background-color .16s, box-shadow .16s, --row-sweep .68s cubic-bezier(.2,.5,.28,1);
+  }
+  & tr:is(:hover,:focus-visible,.selected) td { color: #f0f3ee; }
+  & tr:is(:hover,:focus-visible,.selected) .lead-cell strong { color: #dfff9f; }
+  & tr:is(:hover,:focus-visible) :is(.status,.result-badge) { transform: translateY(-1px); }
+  & tr:hover :is(.status,.result-badge) { box-shadow: 0 0 16px color-mix(in srgb,currentColor 14%,transparent); }
+}
+.workspace :is(.status,.result-badge) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,currentColor 10%,transparent);
+  transition: transform .24s var(--ease), box-shadow .28s;
+}
+.workspace .pagination-row { animation: lift .4s .26s var(--ease) backwards; }
+@keyframes row-in {
+  from { opacity: .05; transform: translateY(10px); }
+  45% { opacity: .84; }
+}
+@media (hover: hover) {
+  .workspace :is(.table-card,.vehicle-table-card,.management-table-card) tbody tr:not(:has(td[colspan])):hover {
+    --row-sweep: 158%;
+  }
+}
+@media (max-width:720px) {
+  .workspace .page-header { margin-bottom: 22px; }
+  .module-trail { position: absolute; width: 76%; height: 16px; right: 0; bottom: -18px; opacity: .82; }
+  .page-header::before { top: -15px; }
+  .panel-header h2::before { margin-right: .5em; }
+}
+@media (max-width:365px) {
+  .workspace .page-header { gap: 5px; }
+}
+
+/* A single passing reflection connects the header and the newly mounted content.
+   The hit area and stacking of the actual controls are unchanged. */
+[data-motion="on"] .page-header::after {
+  content: "";
+  position: absolute;
+  z-index: 6;
+  inset: -12px 0 auto;
+  height: min(58dvh, 510px);
+  pointer-events: none;
+  opacity: 0;
+  mask-image: linear-gradient(transparent, #000 17%, #0009 68%, transparent);
+  background: linear-gradient(112deg, transparent 25%, #d2ff8510 60%, #d9ff9724 67%,
+    #efffd882 67.28%, #c8ff510d 67.6%, transparent 70%, #c7ff7015 71%, transparent 73%) no-repeat;
+  background-size: 64% 100%;
+  animation: pass .88s .04s cubic-bezier(.29,.58,.32,1);
+}
+@keyframes pass {
+  from { opacity: 0; background-position: -180% 0; }
+  28% { opacity: 1; }
+  67% { opacity: .6; }
+  to { opacity: 0; background-position: 240% 0; }
+}
+@media (hover: hover) {
+  [data-motion="on"] .metric-grid .kpi::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    padding: 1px;
+    background: radial-gradient(110px at var(--x,50%) var(--y,50%), var(--tone), transparent);
+    mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity .24s;
+  }
+  [data-motion="on"] .metric-grid .kpi:hover::after { opacity: 1; }
+}

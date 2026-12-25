@@ -1,3 +1,5 @@
+import { MetricCard } from "../../shared/ui/MetricCard";
+import { PageHeader } from "../../shared/ui/PageHeader";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { formatBusinessError } from "../../shared/api/client";
@@ -235,16 +237,16 @@ export function VehiclesPage() {
   return (
     <div className="vehicles-page">
       <Toast message={toast?.message || null} tone={toast?.tone} onDismiss={dismissToast} />
-      <header className="page-header">
-        <div><p className="eyebrow">车辆资料运营</p><h1>车辆管理</h1></div>
-        <div className="page-actions"><button type="button" className="secondary-button" onClick={openImportVehicles}>导入车辆</button><button type="button" className="primary-button" onClick={openCreateVehicle}>新增车辆</button></div>
-      </header>
+      <PageHeader icon="vehicles" eyebrow="车辆资料运营" title="车辆管理">
+        <button type="button" className="secondary-button" onClick={openImportVehicles}>导入车辆</button>
+        <button type="button" className="primary-button" onClick={openCreateVehicle}>新增车辆</button>
+      </PageHeader>
 
       <section className="metric-grid" aria-label="车辆管理指标">
-        <article><span>车辆总数</span><strong>{counts.all}</strong><p>近 30 天新增 — 辆</p></article>
-        <article><span>已上架</span><strong>{counts.listed}</strong><p>可用于客服查询与推荐</p></article>
-        <article><span>已下架</span><strong>{counts.unlisted}</strong><p>仍可在后台维护</p></article>
-        <article><span>待补充资料</span><strong className="warning-text">—</strong><p>缺价格或有效图片</p></article>
+        <MetricCard icon="vehicles" label="车辆总数" variant={0} value={counts.all} hint="近 30 天新增 — 辆" />
+        <MetricCard icon="done" label="已上架" variant={1} value={counts.listed} hint="可用于客服查询与推荐" />
+        <MetricCard icon="clock" label="已下架" variant={2} value={counts.unlisted} hint="仍可在后台维护" />
+        <MetricCard icon="tasks" label="待补充资料" variant={3} value="—" warning hint="缺价格或有效图片" />
       </section>
 
       <div className="management-grid vehicle-management-grid">

@@ -1,3 +1,5 @@
+import { MetricCard } from "../../shared/ui/MetricCard";
+import { PageHeader } from "../../shared/ui/PageHeader";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 
 import { formatBusinessError } from "../../shared/api/client";
@@ -311,37 +313,15 @@ export function WorkersPage({ openIntent }: { openIntent?: WorkerOpenIntent | nu
 
   return (
     <div className="workers-page screen-workers">
-      <header className="page-header">
-        <div>
-          <p className="eyebrow">Worker 运营</p>
-          <h1>Worker 管理</h1>
-        </div>
-        <button type="button" className="primary-button" onClick={() => setCreateOpen(true)}>
-          新增 Worker
-        </button>
-      </header>
+      <PageHeader icon="workers" eyebrow="Worker 运营" title="Worker 管理">
+        <button type="button" className="primary-button" onClick={() => setCreateOpen(true)}>新增 Worker</button>
+      </PageHeader>
 
       <section className="metric-grid management-metrics" aria-label="Worker 管理指标">
-        <article>
-          <span>Worker 总数</span>
-          <strong>{items.length}</strong>
-          <p>启用 {metrics.enabledCount} 台</p>
-        </article>
-        <article>
-          <span>客户端已绑定</span>
-          <strong>{metrics.boundCount}</strong>
-          <p>未绑定 {Math.max(0, items.length - metrics.boundCount)} 台</p>
-        </article>
-        <article>
-          <span>在线</span>
-          <strong>{metrics.onlineCount}</strong>
-          <p>离线 {Math.max(0, items.length - metrics.onlineCount)} 台</p>
-        </article>
-        <article>
-          <span>忙碌</span>
-          <strong className="warning-text">{metrics.busyCount}</strong>
-          <p>当前任务 {metrics.busyCount} 个</p>
-        </article>
+        <MetricCard icon="workers" label="Worker 总数" variant={0} value={items.length} hint={<>启用 {metrics.enabledCount} 台</>} />
+        <MetricCard icon="done" label="客户端已绑定" variant={1} value={metrics.boundCount} hint={<>未绑定 {Math.max(0, items.length - metrics.boundCount)} 台</>} />
+        <MetricCard icon="pulse" label="在线" variant={2} value={metrics.onlineCount} hint={<>离线 {Math.max(0, items.length - metrics.onlineCount)} 台</>} />
+        <MetricCard icon="bolt" label="忙碌" variant={3} value={metrics.busyCount} warning hint={<>当前任务 {metrics.busyCount} 个</>} />
       </section>
 
       {message ? <div className="inline-alert success">{message}</div> : null}

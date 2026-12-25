@@ -1,3 +1,5 @@
+import { MetricCard } from "../../shared/ui/MetricCard";
+import { PageHeader } from "../../shared/ui/PageHeader";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { formatBusinessError } from "../../shared/api/client";
@@ -499,39 +501,14 @@ export function TasksPage({ onOpenWorker, onOpenSalesWorkerBinding }: Props) {
 
   return (
     <div className="tasks-page screen-tasks">
-      <header className="page-header">
-        <div>
-          <p className="eyebrow">任务运营</p>
-          <h1>任务中心</h1>
-        </div>
-      </header>
+      <PageHeader icon="tasks" eyebrow="任务运营" title="任务中心" />
 
       <section className="metric-grid task-metrics" aria-label="任务中心指标">
-        <article>
-          <span>阻塞任务</span>
-          <strong className="warning-text">{formatMetric(metrics?.blocked)}</strong>
-          <p>需运营处理</p>
-        </article>
-        <article>
-          <span>待处理任务</span>
-          <strong>{formatMetric(metrics?.pending)}</strong>
-          <p>等待执行方领取</p>
-        </article>
-        <article>
-          <span>处理中任务</span>
-          <strong>{formatMetric(metrics?.running)}</strong>
-          <p>执行方正在处理</p>
-        </article>
-        <article>
-          <span>今日已完成</span>
-          <strong>{formatMetric(metrics?.completed_today)}</strong>
-          <p>邀请 / 回复 / 召回</p>
-        </article>
-        <article>
-          <span>今日失败</span>
-          <strong className="warning-text">{formatMetric(metrics?.failed_today)}</strong>
-          <p>需复盘处理</p>
-        </article>
+        <MetricCard icon="lock" label="阻塞任务" variant={0} value={formatMetric(metrics?.blocked)} warning hint="需运营处理" />
+        <MetricCard icon="clock" label="待处理任务" variant={1} value={formatMetric(metrics?.pending)} hint="等待执行方领取" />
+        <MetricCard icon="pulse" label="处理中任务" variant={2} value={formatMetric(metrics?.running)} hint="执行方正在处理" />
+        <MetricCard icon="done" label="今日已完成" variant={3} value={formatMetric(metrics?.completed_today)} hint="邀请 / 回复 / 召回" />
+        <MetricCard icon="close" label="今日失败" variant={4} value={formatMetric(metrics?.failed_today)} warning hint="需复盘处理" />
       </section>
 
       {message ? <div className="inline-alert success">{message}</div> : null}

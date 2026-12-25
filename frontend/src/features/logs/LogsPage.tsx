@@ -1,3 +1,4 @@
+import { PageHeader } from "../../shared/ui/PageHeader";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { formatBusinessError } from "../../shared/api/client";
@@ -339,12 +340,7 @@ export function LogsPage() {
 
   return (
     <div className="logs-page">
-      <header className="page-header">
-        <div>
-          <p className="eyebrow">审计追溯</p>
-          <h1>操作日志</h1>
-        </div>
-      </header>
+      <PageHeader icon="logs" eyebrow="审计追溯" title="操作日志" />
 
       <div className="management-grid log-management-grid">
         <section className="panel log-panel" aria-label="操作日志列表">

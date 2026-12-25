@@ -1,0 +1,157 @@
+/* One rim treatment for forms, confirmations, image viewers and details. */
+@property --rim-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 318deg;
+}
+:is(.modal-backdrop .modal,.workspace .detail-drawer,.workspace .management-drawer) {
+  --signal: var(--primary);
+  --halo: color-mix(in srgb, var(--signal) 13%, transparent);
+  border: 1px solid transparent;
+  background:
+    radial-gradient(ellipse 285px 135px at 95% 0%, var(--halo), transparent 90%) padding-box,
+    linear-gradient(130deg, #1a1d20, #141619 50%, #141519) padding-box,
+    conic-gradient(from var(--rim-angle), #3b4145, var(--signal) 9deg, #eeffc6 12deg,
+      #596849 17deg, #363a40 43deg, #303338 155deg, #719c87 183deg, #34373b 200deg, #383d42) border-box;
+}
+.modal:has(.danger-button), .modal.invalid-modal {
+  --signal: var(--danger);
+}
+.modal:has(.danger-button) .modal-copy { background: #332322; color: #e7c9c6; }
+.modal-backdrop {
+  background: radial-gradient(ellipse at center, #16221b52, #04060ac7 86%);
+  backdrop-filter: blur(9px) saturate(.75);
+  animation: fade-in .26s ease;
+}
+.modal-backdrop .modal {
+  position: relative;
+  isolation: isolate;
+  box-shadow: 0 30px 105px -24px #000c,0 0 70px -30px var(--halo);
+  animation: dialog-arrive .47s cubic-bezier(.16,.88,.24,1) backwards, rim-orbit 1.45s .06s ease-out;
+}
+@keyframes dialog-arrive {
+  from { opacity: .12; transform: perspective(1250px) translateY(35px) rotateX(-7deg) scale(.91); }
+  64% { opacity: 1; transform: perspective(1250px) translateY(-2px) rotateX(.5deg) scale(1.005); }
+  to { transform: perspective(1250px) translateY(0) rotateX(0) scale(1); }
+}
+@keyframes rim-orbit { from { --rim-angle: -42deg; } to { --rim-angle: 318deg; } }
+
+/* A dial cut into the header. Its tick marks rotate independently of the title. */
+.modal > :is(header,.modal-head) { position: relative; isolation: isolate; }
+.modal > :is(header,.modal-head)::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -22px;
+  right: -22px;
+  width: min(52%,250px);
+  height: 76px;
+  color: var(--signal);
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 68% -40px,transparent 66px,currentColor 67px,transparent 68px 83px,currentColor 84px,transparent 85px),
+    repeating-conic-gradient(from var(--rim-angle) at 68% -40px,currentColor 0deg .8deg,transparent 1.1deg 4.5deg);
+  mask-image: radial-gradient(circle at 68% -40px,transparent 66px, #000 66.5px 67.5px,
+      transparent 68px 70px, #000 71px 78px,transparent 79px 83px,#000 84px,transparent 85px);
+  opacity: .54;
+  animation: dial-turn 1.25s var(--ease);
+}
+.modal:is(.create-lead-modal,.vehicle-import-modal) > header::after { top: 0; right: 0; }
+@keyframes dial-turn {
+  from { opacity: 0; --rim-angle: 234deg; translate: 12px -6px; }
+  to { opacity: .54; --rim-angle: 318deg; translate: 0; }
+}
+.modal-backdrop .modal h2 { font-weight: 580; letter-spacing: .015em; animation: slide-in .48s .06s var(--ease) backwards; }
+.modal :is(.form-section, .form-stack > label, .drawer-form > label, .import-stage) {
+  animation: field-in .42s calc(95ms + var(--step, 0) * 40ms) var(--ease) backwards;
+}
+.modal .form-section h3 { font-size: 15px; font-weight: 550; }
+.modal .form-section h3::before, .drawer-section h3::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 2px;
+  margin: 0 8px .32em 0;
+  background: linear-gradient(90deg, var(--signal), #c5ff5b44);
+  border-radius: 1px;
+}
+.modal-backdrop .modal footer { animation: lift .4s .15s var(--ease) backwards; }
+.modal-backdrop .modal .modal-actions { background: linear-gradient(120deg, #1c1f22, #15181b); }
+.modal-backdrop .vehicle-preview-stage img { animation: field-in .52s var(--ease); }
+.modal .import-upload-zone { transition: border-color .2s, box-shadow .24s; }
+.modal .import-upload-zone:hover { border-color: var(--signal); box-shadow: inset 0 0 45px var(--halo); }
+.modal :is(.inline-alert, .duplicate-alert), .workspace .inline-alert { animation: slide-in .32s var(--ease); }
+@keyframes field-in { from { opacity: 0; transform: translateY(12px); } }
+
+/* A focus sweep stays inside the actual input, independent of the field value. */
+.workspace :is(input:not([type=checkbox],[type=file]),textarea,select):enabled:hover { border-color: #535a60; }
+.workspace :is(input:not([type=checkbox],[type=file]),textarea,select):enabled:focus {
+  border-color: var(--signal,var(--primary));
+  box-shadow: 0 0 0 3px #bfff5710, 0 0 22px #bfff5711, inset 0 0 24px #bcff5308;
+}
+.workspace :is(input:not([type=checkbox],[type=file]),textarea):focus {
+  background-image: linear-gradient(105deg, transparent 14%, #ceff7d17, transparent 84%);
+  background-size: 60% 100%;
+  background-position: 255% 0;
+  background-repeat: no-repeat;
+  animation: field-light .72s ease-out;
+}
+@keyframes field-light { from { background-position: -160% 0; } }
+.workspace label:focus-within > span:first-child:not(.status) { color: var(--signal, var(--primary)); }
+
+/* After closing, the original controls are immediately interactive again. */
+.workspace > div > :is(.page-header,.metric-grid,.content-grid,.management-grid) {
+  transition: opacity .24s ease;
+}
+.workspace > div:has(> .modal-backdrop) > :is(.page-header,.metric-grid,.content-grid,.management-grid) { opacity: .62; }
+.workspace :is(.detail-drawer,.management-drawer) {
+  animation: drawer-arrive .45s cubic-bezier(.15,.87,.25,1) backwards, rim-orbit 1.2s ease-out;
+}
+/* A nested image viewer needs viewport coordinates even during the slide.
+   Leave the animations running so dismissing the viewer cannot restart them. */
+.workspace :is(.detail-drawer,.management-drawer):has(.modal-backdrop) {
+  z-index: 42;
+  translate: none !important;
+  clip-path: none !important;
+  opacity: 1 !important;
+}
+@keyframes drawer-arrive {
+  from { opacity: .18; translate: 14px 0; clip-path: inset(0 0 0 65% round 16px); }
+  to { opacity: 1; translate: 0; clip-path: inset(0 round 16px); }
+}
+.workspace .drawer-head p { color: var(--primary); font-weight: 510; letter-spacing: .04em; }
+.workspace .drawer-head p::before {
+  content: "";
+  display: inline-block;
+  vertical-align: .12em;
+  height: 6px;
+  width: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 9px #b6ff5690;
+  margin-right: 7px;
+}
+.drawer-head h2 { animation: slide-in .44s .08s var(--ease) backwards; }
+.drawer-head .drawer-close-button { border-radius: 50%; transition: color .22s, border-color .22s, transform .44s var(--ease); }
+.workspace .drawer-head .drawer-close-button:enabled:hover {
+  color: var(--primary); border-color: #b2e8656b; background: #233022; transform: rotate(90deg);
+}
+.workspace :is(.drawer-section,.drawer-body > section,.drawer-action-section,.logs-detail-body) {
+  animation: field-in .42s calc(.12s + var(--step, 0) * 38ms) var(--ease) backwards;
+}
+.workspace .drawer-section:has(.modal-backdrop) { transform: none !important; opacity: 1 !important; }
+.workspace .tabs .active { box-shadow: inset 0 -2px #bcff58a6; animation: tab-in .35s var(--ease); }
+@keyframes tab-in { from { box-shadow: inset 0 -9px #bcff5800; } }
+.drawer-dl > div { transition: background .2s, color .2s; }
+.drawer-dl > div:hover { background: #baff5607; color: var(--primary); }
+@media (max-width:720px) {
+  .modal-backdrop { backdrop-filter: blur(6px); }
+  .modal > :is(header,.modal-head)::after { width: 40%; opacity: .38; }
+  .modal-backdrop .modal h2 { font-size: 18px; }
+  .modal-backdrop .modal { animation-duration: .36s, 1.15s; }
+  .workspace :is(.detail-drawer,.management-drawer) { animation-name: drawer-mobile, rim-orbit; }
+  @keyframes drawer-mobile { from { opacity: .16; translate: 9px 24px; } }
+}
+[data-motion="off"] .workspace :is(.drawer-head .drawer-close-button:enabled:hover,tbody .status,tbody .result-badge) {
+  transform: none;
+}

@@ -11,6 +11,8 @@ import { WorkersPage } from "./features/workers/WorkersPage";
 import { getAuthSession, logout } from "./shared/api/auth";
 import type { AuthSession } from "./shared/api/auth";
 import { ApiError, onUnauthorized } from "./shared/api/client";
+import { Workspace } from "./shared/ui/Workspace";
+import { MotionContext, useMotionSetting } from "./shared/ui/Motion";
 import { ChevronRightIcon } from "./shared/ui/Icons";
 
 type ModuleKey = "leads" | "vehicles" | "sales" | "workers" | "tasks" | "logs";
@@ -35,6 +37,15 @@ function initialAuditModule(): ModuleKey | null {
 }
 
 export function App() {
+  const motion = useMotionSetting();
+  return (
+    <MotionContext.Provider value={motion.enabled}>
+      <div data-motion={motion.enabled ? "on" : "off"}><Console motion={motion} /></div>
+    </MotionContext.Provider>
+  );
+}
+
+function Console({ motion }: { motion: ReturnType<typeof useMotionSetting> }) {
   const [activeModule, setActiveModule] = useState<ModuleKey | null>(initialAuditModule);
   const [workerOpenIntent, setWorkerOpenIntent] = useState<{ workerId: string; nonce: number } | null>(null);
   const [salesOpenIntent, setSalesOpenIntent] = useState<{ salesId: string; editing: boolean; focusWorker: boolean; nonce: number } | null>(null);
@@ -123,6 +134,7 @@ export function App() {
   if (authState === "unauthenticated" || !authSession) {
     return (
       <LoginPage
+        motion={motion}
         message={loginMessage}
         onAuthenticated={(session) => {
           clearWorkspaceState();
@@ -138,31 +150,7 @@ export function App() {
   const accountAvatar = accountLabel.slice(0, 1) || "运";
 
   return (
-    <main className="app-shell">
-      <aside className="sidebar" aria-label="运营后台导航">
-        <div className="brand-block">
-          <div className="brand-mark" aria-hidden="true">
-            车
-          </div>
-          <div>
-            <strong>车金 AI</strong>
-            <span>运营后台</span>
-          </div>
-        </div>
-
-        <nav className="module-nav">
-          {modules.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              className={activeModule === item.key ? "module-item active" : "module-item"}
-              onClick={() => setActiveModule(item.key)}
-            >
-              <span>{item.label}</span>
-            </button>
-          ))}
-        </nav>
-
+    <Workspace modules={modules} active={activeModule} open={setActiveModule} motion={motion} account={
         <div className="account-area" ref={accountAreaRef}>
           {accountMenuOpen ? (
             <div className="account-menu" role="menu">
@@ -174,6 +162,8 @@ export function App() {
           ) : null}
           <button
             className="account-button"
+            title={accountLabel}
+            aria-label={accountLabel + " 全部功能权限"}
             type="button"
             aria-expanded={accountMenuOpen}
             aria-haspopup="menu"
@@ -187,10 +177,7 @@ export function App() {
             <ChevronRightIcon />
           </button>
         </div>
-
-      </aside>
-
-      <section className="workspace">
+    }>
         {activeModule === "leads" ? <LeadsPage /> : null}
         {activeModule === "vehicles" ? <VehiclesPage /> : null}
         {activeModule === "sales" ? <SalesPage openIntent={salesOpenIntent} /> : null}
@@ -209,7 +196,6 @@ export function App() {
         ) : null}
         {activeModule === "logs" ? <LogsPage /> : null}
         {activeModule === null ? <EmptyWorkspace activeModule={activeModule} /> : null}
-      </section>
-    </main>
+    </Workspace>
   );
 }
